@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="styles.css">
     <script src="script.js" defer></script>
     <script src="game.js" defer></script>
+    <script src="airplane-game.js" defer></script>
+    <script src="minesweeper.js" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -18,6 +20,8 @@
         <a href="#projects">Projects</a>
         <a href="#experience">Experience</a>
         <a href="#games">Games</a>
+        <a href="#airplane">Airplane</a>
+        <a href="#minesweeper">Minesweeper</a>
       </nav>
     </header>
 
@@ -28,28 +32,36 @@
         <p>&#54140;&#51600;&#44284; &#50976;&#54008;&#47532;&#54000; &#44172;&#51076;&#51012; &#47564;&#46308;&#44256; &#51080;&#49845;&#45768;&#45796;.</p>
       </section>
 
-      <section id="about" class="section" aria-labelledby="about-title">
+      <div class="info-grid">
+      <section id="about" class="section compact-section" aria-labelledby="about-title">
         <p class="eyebrow">ABOUT</p>
         <h2 id="about-title">&#44032;&#48333;&#44172; &#47564;&#46308;&#44256;, &#51600;&#44161;&#44172; &#50416;&#44592;</h2>
-        <p>&#51600;&#44188; &#50976;&#51200;, &#21069; &#46160;&#49328;&#48288;&#50612;&#49828; &#54060; (&#50556;&#44396; &#45130;&#51020;)</p>
+        <div class="compact-fact"><strong>&#51600;&#44188; &#50976;&#51200;</strong><span>&#21069; &#46160;&#49328;&#48288;&#50612;&#49828; &#54060; (&#50556;&#44396; &#45130;&#51020;)</span></div>
       </section>
 
-      <section id="projects" class="section" aria-labelledby="projects-title">
+      <section id="projects" class="section compact-section" aria-labelledby="projects-title">
         <p class="eyebrow">PROJECTS</p>
         <h2 id="projects-title">&#54532;&#47196;&#51229;&#53944;</h2>
-        <p><strong>Samsung Health</strong></p>
+        <div class="compact-fact"><strong>Samsung Health</strong></div>
       </section>
 
-      <section id="experience" class="section" aria-labelledby="experience-title">
+      <section id="experience" class="section compact-section" aria-labelledby="experience-title">
         <p class="eyebrow">EXPERIENCE</p>
         <h2 id="experience-title">&#44221;&#47141;</h2>
-        <p>&#49340;&#49457; MX &#49324;&#50629;&#48512;</p>
+        <div class="compact-fact"><strong>&#49340;&#49457; MX &#49324;&#50629;&#48512;</strong></div>
       </section>
+      </div>
 
       <section id="games" class="section games" aria-labelledby="games-title">
         <p class="eyebrow">GAMES</p>
         <h2 id="games-title">&#51648;&#47105;&#51060; &#44172;&#51076;</h2>
         <p>&#49884;&#44036;&#51012; &#48260;&#54000;&#44256;, &#51201;&#51012; &#54588;&#54644; &#49464;&#50892;&#48372;&#49464;&#50836;.</p>
+        <p class="eyebrow subtopic-label" id="playground">PLAYGROUND</p>
+        <div class="game-grid" aria-label="&#44172;&#51076; &#49440;&#53469;">
+          <a class="game-card" href="#games"><strong>&#51648;&#47105;&#51060;</strong><span>5&#44060;&#51032; &#51201;&#51012; &#54588;&#54616;&#47728; &#49373;&#51316; &#49884;&#44036;&#51012; &#49464;&#50612;&#48372;&#49464;&#50836;.</span></a>
+          <a class="game-card" href="#airplane"><strong>Airplane Defender</strong><span>&#53412;&#48372;&#46300;&#47196; &#51060;&#46041;&#54616;&#44256; &#49828;&#54168;&#51060;&#49828;&#47196; &#44277;&#44201;&#54616;&#49464;&#50836;.</span></a>
+          <a class="game-card" href="#minesweeper"><strong>Minesweeper</strong><span>&#44256;&#44553; 16x16 &#48372;&#46300;&#50640;&#49436; &#51648;&#47280;&#47484; &#52286;&#50500;&#48372;&#49464;&#50836;.</span></a>
+        </div>
         <div class="game-panel">
           <div class="game-toolbar">
             <span>&#51216;&#49688; <strong id="score">0</strong></span>
@@ -67,6 +79,32 @@
             <div><button type="button" data-direction="left" aria-label="&#51340;&#52769;">&#8592;</button><button type="button" data-direction="down" aria-label="&#50500;&#47000;">&#8595;</button><button type="button" data-direction="right" aria-label="&#50864;&#52769;">&#8594;</button></div>
           </div>
           <p class="game-help">&#48169;&#54693;&#53412; &#46608;&#45716; WASD, &#47784;&#48148;&#51068; &#48260;&#53948;&#51012; &#49324;&#50857;&#54616;&#49464;&#50836;. P&#47484; &#45580;&#47084; &#51068;&#49884;&#51221;&#51648;&#54624; &#49688; &#51080;&#49845;&#45768;&#45796;.</p>
+        </div>
+      </section>
+
+      <section id="airplane" class="section games" aria-labelledby="airplane-title">
+        <p class="eyebrow">AIRPLANE</p>
+        <h2 id="airplane-title">Airplane Defender</h2>
+        <p>적을 피하고 스페이스로 공격하세요. 체력은 4칸입니다.</p>
+        <div class="game-panel">
+          <div class="game-toolbar"><span>Score <strong id="air-score">0</strong></span><span>HP <strong id="air-hp">4</strong></span><span id="air-status" role="status">Ready</span></div>
+          <canvas id="airplane-canvas" width="480" height="320" aria-label="Airplane Defender game"></canvas>
+          <div class="game-actions"><button id="air-start" type="button">Start</button><button id="air-pause" type="button" disabled>Pause</button><button id="air-restart" type="button">Restart</button></div>
+          <p class="game-help">Arrow keys/WASD로 이동, Space로 공격하세요. 데스크톱 키보드 게임입니다.</p>
+        </div>
+      </section>
+
+      <section id="minesweeper" class="section games" aria-labelledby="minesweeper-title">
+        <p class="eyebrow">MINESWEEPER</p>
+        <h2 id="minesweeper-title">Minesweeper</h2>
+        <p>고급 16x16 보드에서 안전한 칸을 모두 찾아 지뢰를 피하세요. 우클릭으로 깃발을 꽂습니다.</p>
+        <div class="game-panel mine-panel">
+          <div class="game-toolbar"><span id="mine-status" role="status">Ready</span><span>Time <strong id="mine-time">0s</strong></span><button id="mine-restart" type="button">Restart</button></div>
+          <div id="mine-board" class="mine-board" role="grid" aria-label="Minesweeper board"></div>
+          <section class="mine-leaderboard" aria-labelledby="mine-leaderboard-title">
+            <h3 id="mine-leaderboard-title">Fastest 5</h3>
+            <ol id="mine-leaderboard" aria-live="polite"></ol>
+          </section>
         </div>
       </section>
 

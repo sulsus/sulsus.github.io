@@ -30,7 +30,7 @@
     score = 0;
     paused = false;
     food = freeCell();
-    enemies = Array.from({ length: 5 }, () => ({ ...freeCell(), vx: Math.random() < .5 ? 1 : -1, vy: Math.random() < .5 ? 1 : -1, exploding: false, explodeAt: Date.now() + 5000, respawnAt: 0 }));
+    enemies = Array.from({ length: 5 }, () => ({ ...freeCell(), vx: Math.random() < .5 ? 1 : -1, vy: Math.random() < .5 ? 1 : -1, exploding: false, explodeAt: Date.now() + 5000, respawnAt: 0, explosionStartedAt: 0 }));
     scoreEl.textContent = '0';
     pauseButton.disabled = true;
     pauseButton.textContent = '일시정지';
@@ -63,13 +63,13 @@
   }
 
   function respawn(enemy, now) {
-    Object.assign(enemy, freeCell(), { vx: Math.random() < .5 ? 1 : -1, vy: Math.random() < .5 ? 1 : -1, exploding: false, explodeAt: now + 5000, respawnAt: 0 });
+    Object.assign(enemy, freeCell(), { vx: Math.random() < .5 ? 1 : -1, vy: Math.random() < .5 ? 1 : -1, exploding: false, explodeAt: now + 5000, respawnAt: 0, explosionStartedAt: 0 });
   }
 
   function updateEnemies(now) {
     enemies.forEach((enemy) => {
       if (enemy.exploding) { if (now >= enemy.respawnAt) respawn(enemy, now); return; }
-      if (now >= enemy.explodeAt) { enemy.exploding = true; enemy.respawnAt = now + 2000; return; }
+      if (now >= enemy.explodeAt) { enemy.exploding = true; enemy.explosionStartedAt = now; enemy.respawnAt = now + 1000; return; }
       const next = { x: (enemy.x + enemy.vx + cols) % cols, y: (enemy.y + enemy.vy + rows) % rows };
       if (!snake.some((part) => same(part, next))) Object.assign(enemy, next);
       if (Math.random() < .25) { enemy.vx = Math.random() < .5 ? enemy.vx : -enemy.vx; enemy.vy = Math.random() < .5 ? enemy.vy : -enemy.vy; }
@@ -92,9 +92,12 @@
   }
 
   function draw(gameOver = false) {
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const sky = ctx.createRadialGradient(canvas.width * .7, canvas.height * .25, 10, canvas.width * .5, canvas.height * .5, canvas.width * .8); sky.addColorStop(0, '#283b72'); sky.addColorStop(.45, '#111f4a'); sky.addColorStop(1, '#050b1d'); ctx.fillStyle = sky; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < 5; i += 1) { const nebula = ctx.createRadialGradient((i * 131 + 70) % canvas.width, (i * 71 + 40) % canvas.height, 2, (i * 131 + 70) % canvas.width, (i * 71 + 40) % canvas.height, 70); nebula.addColorStop(0, 'rgba(99,102,241,.16)'); nebula.addColorStop(1, 'rgba(99,102,241,0)'); ctx.fillStyle = nebula; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+    ctx.strokeStyle = 'rgba(134,239,172,.10)'; ctx.lineWidth = 1; for (let x = 0; x <= canvas.width; x += grid) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); } for (let y = 0; y <= canvas.height; y += grid) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+    for (let i = 0; i < 24; i += 1) { const x = (i * 83) % canvas.width; const y = (i * 47) % canvas.height; ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x, y, 1, 1); }
     ctx.fillStyle = '#facc15'; ctx.fillRect(food.x * grid + 4, food.y * grid + 4, grid - 8, grid - 8);
-    enemies.forEach((enemy) => { ctx.fillStyle = enemy.exploding ? '#ff5b5b' : '#fb7185'; ctx.beginPath(); ctx.arc(enemy.x * grid + grid / 2, enemy.y * grid + grid / 2, enemy.exploding ? grid * .45 : grid * .35, 0, Math.PI * 2); ctx.fill(); });
+    enemies.forEach((enemy) => { if (enemy.exploding) { const elapsed = Date.now() - enemy.explosionStartedAt; if (elapsed < 360) { ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(enemy.x * grid + grid / 2, enemy.y * grid + grid / 2, grid * (.35 + elapsed / 180), 0, Math.PI * 2); ctx.stroke(); } return; } ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(enemy.x * grid + grid / 2, enemy.y * grid + grid / 2, grid * .35, 0, Math.PI * 2); ctx.fill(); });
     snake.forEach((part, index) => { ctx.fillStyle = index === 0 ? '#86efac' : '#22c55e'; ctx.fillRect(part.x * grid + 2, part.y * grid + 2, grid - 4, grid - 4); });
     if (gameOver) { ctx.fillStyle = 'rgba(15,23,42,.72)'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#fff'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('게임 오버', canvas.width / 2, canvas.height / 2); }
   }

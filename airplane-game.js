@@ -1,0 +1,34 @@
+(() => {
+  const canvas = document.querySelector('#airplane-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const scoreEl = document.querySelector('#air-score'); const hpEl = document.querySelector('#air-hp'); const statusEl = document.querySelector('#air-status');
+  const startButton = document.querySelector('#air-start'); const pauseButton = document.querySelector('#air-pause'); const restartButton = document.querySelector('#air-restart');
+  const keys = new Set(); let timerId = null; let paused = false; let score = 0; let hp = 4; let ticks = 0; let lastShot = 0; let player; let enemies; let bullets; let enemyBullets; let boss; let nextBossScore = 10;
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const setStatus = (text) => { statusEl.textContent = text; };
+  function reset() { player = { x: canvas.width / 2, y: canvas.height - 36 }; enemies = []; bullets = []; enemyBullets = []; boss = null; nextBossScore = 10; score = 0; hp = 4; ticks = 0; paused = false; scoreEl.textContent = '0'; hpEl.textContent = '4'; pauseButton.disabled = true; setStatus('Ready'); draw(); }
+  function start() { if (timerId) return; reset(); pauseButton.disabled = false; setStatus('Playing'); timerId = window.setInterval(tick, 40); }
+  function endGame(message = 'Game Over') { window.clearInterval(timerId); timerId = null; pauseButton.disabled = true; setStatus(message); draw(true); }
+  function fire() { const now = Date.now(); if (!timerId || paused || now - lastShot < 220) return; lastShot = now; bullets.push({ x: player.x, y: player.y - 14, vy: -8 }); }
+  function spawnEnemy() { enemies.push({ x: 20 + Math.random() * (canvas.width - 40), y: -20, vx: (Math.random() - .5) * 2, vy: 1.2 + Math.random() * 1.3, cooldown: 30 + Math.random() * 80 }); }
+  function spawnBoss() { boss = { x: canvas.width / 2, y: 48, vx: 2, hp: 20, cooldown: 36 }; setStatus('Boss incoming'); }
+  function hitPlayer() { hp -= 1; hpEl.textContent = String(hp); if (hp <= 0) endGame(); }
+  function tick() {
+    if (paused) return; ticks += 1;
+    const speed = 4; if (keys.has('ArrowLeft') || keys.has('a')) player.x -= speed; if (keys.has('ArrowRight') || keys.has('d')) player.x += speed; if (keys.has('ArrowUp') || keys.has('w')) player.y -= speed; if (keys.has('ArrowDown') || keys.has('s')) player.y += speed; player.x = clamp(player.x, 16, canvas.width - 16); player.y = clamp(player.y, 20, canvas.height - 20);
+    if (keys.has(' ')) fire(); if (!boss && ticks % 24 === 0) spawnEnemy(); if (score >= nextBossScore && !boss) spawnBoss();
+    bullets = bullets.filter((bullet) => { bullet.y += bullet.vy; return bullet.y > -10; }); enemyBullets = enemyBullets.filter((bullet) => { bullet.x += bullet.vx || 0; bullet.y += bullet.vy; if (distance(bullet, player) < 16) { hitPlayer(); return false; } return bullet.y < canvas.height + 10 && bullet.x > -10 && bullet.x < canvas.width + 10; });
+    enemies = enemies.filter((enemy) => { enemy.x += enemy.vx; enemy.y += enemy.vy; enemy.cooldown -= 1; if (enemy.cooldown <= 0) { enemyBullets.push({ x: enemy.x, y: enemy.y, vy: 3 }); enemy.cooldown = 90; } if (distance(enemy, player) < 24) { hitPlayer(); return false; } const shot = bullets.findIndex((bullet) => distance(enemy, bullet) < 18); if (shot >= 0) { bullets.splice(shot, 1); score += 1; scoreEl.textContent = String(score); return false; } return enemy.y < canvas.height + 30; });
+    if (boss) { boss.x += boss.vx; if (boss.x < 50 || boss.x > canvas.width - 50) boss.vx *= -1; boss.cooldown -= 1; if (boss.cooldown <= 0) { enemyBullets.push({ x: boss.x - 12, y: boss.y + 20, vx: -1.2, vy: 4 }); enemyBullets.push({ x: boss.x, y: boss.y + 20, vx: 0, vy: 4.5 }); enemyBullets.push({ x: boss.x + 12, y: boss.y + 20, vx: 1.2, vy: 4 }); boss.cooldown = 36; } const shot = bullets.findIndex((bullet) => distance(boss, bullet) < 34); if (shot >= 0) { bullets.splice(shot, 1); boss.hp -= 1; if (boss.hp <= 0) { score += 5; nextBossScore = score + 10; scoreEl.textContent = String(score); boss = null; setStatus('Boss defeated'); } } if (boss && distance(boss, player) < 42) hitPlayer(); }
+    draw();
+  }
+  function drawFighter(x, y, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x, y - 18); ctx.lineTo(x - 5, y - 2); ctx.lineTo(x - 18, y + 10); ctx.lineTo(x - 7, y + 8); ctx.lineTo(x, y + 17); ctx.lineTo(x + 7, y + 8); ctx.lineTo(x + 18, y + 10); ctx.lineTo(x + 5, y - 2); ctx.closePath(); ctx.fill(); }
+  function drawScout(x, y) { ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.moveTo(x, y - 14); ctx.lineTo(x - 16, y + 10); ctx.lineTo(x, y + 5); ctx.lineTo(x + 16, y + 10); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#fecdd3'; ctx.fillRect(x - 3, y - 5, 6, 8); }
+  function drawBossShip(x, y) { ctx.fillStyle = '#c084fc'; ctx.beginPath(); ctx.moveTo(x, y - 24); ctx.lineTo(x - 34, y - 4); ctx.lineTo(x - 25, y + 18); ctx.lineTo(x, y + 10); ctx.lineTo(x + 25, y + 18); ctx.lineTo(x + 34, y - 4); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#f5d0fe'; ctx.fillRect(x - 16, y - 5, 32, 8); }
+  function draw(gameOver = false) { const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height); gradient.addColorStop(0, '#0b1f3a'); gradient.addColorStop(1, '#0f766e'); ctx.fillStyle = gradient; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 18; i += 1) ctx.fillRect((i * 71) % canvas.width, (i * 43 + ticks) % canvas.height, 1, 1); ctx.fillStyle = '#fef08a'; bullets.forEach((b) => ctx.fillRect(b.x - 2, b.y - 8, 4, 10)); ctx.fillStyle = '#fda4af'; enemyBullets.forEach((b) => { ctx.beginPath(); ctx.arc(b.x, b.y, 4, 0, Math.PI * 2); ctx.fill(); }); enemies.forEach((e) => drawScout(e.x, e.y)); if (boss) { drawBossShip(boss.x, boss.y); ctx.fillStyle = '#fff'; ctx.fillRect(boss.x - 34, boss.y - 32, 68 * (boss.hp / 20), 4); } drawFighter(player.x, player.y, '#86efac'); if (gameOver) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#fff'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Game Over', canvas.width / 2, canvas.height / 2); } }
+  function togglePause() { if (!timerId) return; paused = !paused; pauseButton.textContent = paused ? 'Resume' : 'Pause'; setStatus(paused ? 'Paused' : 'Playing'); }
+  document.addEventListener('keydown', (event) => { if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(event.key)) event.preventDefault(); keys.add(event.key.length === 1 ? event.key.toLowerCase() : event.key); }); document.addEventListener('keyup', (event) => keys.delete(event.key.length === 1 ? event.key.toLowerCase() : event.key));
+  startButton.addEventListener('click', start); pauseButton.addEventListener('click', togglePause); restartButton.addEventListener('click', () => { if (timerId) endGame(); start(); }); reset();
+})();
