@@ -3,16 +3,22 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="김정호의 퍼즐·유틸 게임 포트폴리오">
-    <title>김정호 · 퍼즐과 유틸 게임</title>
+    <meta name="description" content="&#44608;&#51221;&#54840;&#51032; &#54140;&#51608;&#44284; &#50976;&#53944;&#47532; &#44172;&#51076; &#54252;&#53916;&#54260;&#47532;&#50724;">
+    <title>&#44608;&#51221;&#54840; &#183; &#54140;&#51608;&#44284; &#50976;&#53944;&#47532; &#44172;&#51076;</title>
     <link rel="stylesheet" href="styles.css">
     <script src="script.js" defer></script>
+    <script src="game.js" defer></script>
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="#home" aria-label="홈으로 이동">김정호</a>
-      <nav aria-label="주요 메뉴">
+      <a class="brand" href="#home" aria-label="&#54856;&#51004;&#47196; &#51060;&#46041;">&#44608;&#51221;&#54840;</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">&#47700;&#45684;</button>
+      <nav id="site-nav" aria-label="&#51452;&#50836; &#47700;&#45684;">
         <a href="#about">About</a>
+        <a href="#projects">Projects</a>
+        <a href="#experience">Experience</a>
+        <a href="#research">Research</a>
+        <a href="#contact">Contact</a>
         <a href="#games">Games</a>
       </nav>
     </header>
@@ -20,26 +26,65 @@
     <main id="home">
       <section class="hero" aria-labelledby="hero-title">
         <p class="eyebrow">PUZZLE · UTILITY GAMES</p>
-        <h1 id="hero-title">김정호의<br>작고 재미있는 실험들</h1>
-        <p>퍼즐과 유틸 게임을 만들고 있습니다.</p>
+        <h1 id="hero-title">&#44608;&#51221;&#54840;&#51032;<br>&#51089;&#44256; &#51116;&#48120;&#51080;&#45716; &#49892;&#54744;&#46308;</h1>
+        <p>&#54140;&#51608;&#44284; &#50976;&#53944;&#47532; &#44172;&#51076;&#51012; &#47564;&#46308;&#44256; &#51080;&#49845;&#45768;&#45796;.</p>
       </section>
 
       <section id="about" class="section" aria-labelledby="about-title">
         <p class="eyebrow">ABOUT</p>
-        <h2 id="about-title">가볍게 만들고, 즐겁게 씁니다.</h2>
-        <p>경력과 프로젝트는 준비 중입니다.</p>
+        <h2 id="about-title">&#44032;&#48324;&#44172; &#47564;&#46308;&#44256;, &#51532;&#44144;&#50861;&#44172; &#50416;&#45716; &#44163;</h2>
+        <p>&#44221;&#47141;&#44284; &#54532;&#47196;&#51229;&#53944;&#45716; &#51456;&#48708; &#51473;&#51077;&#45768;&#45796;.</p>
+      </section>
+
+      <section id="projects" class="section" aria-labelledby="projects-title">
+        <p class="eyebrow">PROJECTS</p>
+        <h2 id="projects-title">&#54532;&#47196;&#51229;&#53944;</h2>
+        <p>&#52628;&#54980; &#51089;&#54408;&#51012; &#49548;&#44060;&#54624; &#50696;&#51221;&#51077;&#45768;&#45796;.</p>
+      </section>
+
+      <section id="experience" class="section" aria-labelledby="experience-title">
+        <p class="eyebrow">EXPERIENCE</p>
+        <h2 id="experience-title">&#44221;&#47141;</h2>
+        <p>&#44221;&#47141; &#51221;&#48372;&#45716; &#44277;&#44036;&#51012; &#48708;&#50892; &#46160;&#50632;&#49845;&#45768;&#45796;.</p>
+      </section>
+
+      <section id="research" class="section" aria-labelledby="research-title">
+        <p class="eyebrow">RESEARCH</p>
+        <h2 id="research-title">&#50672;&#44396;</h2>
+        <p>&#50672;&#44396; &#45236;&#50857;&#51008; &#52628;&#54980; &#52628;&#44032;&#54624; &#50696;&#51221;&#51077;&#45768;&#45796;.</p>
       </section>
 
       <section id="games" class="section games" aria-labelledby="games-title">
         <p class="eyebrow">GAMES</p>
-        <h2 id="games-title">게임</h2>
-        <div class="game-placeholder" aria-live="polite">
-          <p>지렁이 게임이 이곳에 준비됩니다.</p>
-          <button type="button" id="game-preview">준비 상태 확인</button>
+        <h2 id="games-title">&#51648;&#47161;&#51060; &#44172;&#51076;</h2>
+        <p>&#49884;&#44036;&#51012; &#48260;&#54000;&#44256;, &#51201;&#51012; &#54588;&#54644; &#49464;&#50892;&#48372;&#49464;&#50836;.</p>
+        <div class="game-panel">
+          <div class="game-toolbar">
+            <span>&#51216;&#49688; <strong id="score">0</strong></span>
+            <span>&#52572;&#44256; <strong id="high-score">0</strong></span>
+            <span id="game-status" role="status">&#45824;&#44592; &#51473;</span>
+          </div>
+          <canvas id="game-canvas" width="480" height="320" aria-label="&#51648;&#47161;&#51060; &#44172;&#51076; &#54168;&#51060;&#49828;&#47484; &#54364;&#49884;&#54616;&#45716; &#52896;&#48260;&#49828;">&#52896;&#48260;&#49828;&#47484; &#51648;&#50896;&#54616;&#51648; &#50506;&#49845;&#45768;&#45796;.</canvas>
+          <div class="game-actions">
+            <button id="start-game" type="button">&#49884;&#51089;</button>
+            <button id="pause-game" type="button" disabled>&#51068;&#49884;&#51221;&#51648;</button>
+            <button id="restart-game" type="button">&#51116;&#49884;&#51089;</button>
+          </div>
+          <div class="touch-controls" aria-label="&#47784;&#48148;&#51068; &#48169;&#54693; &#53412;">
+            <button type="button" data-direction="up" aria-label="&#50948;">&#8593;</button>
+            <div><button type="button" data-direction="left" aria-label="&#51340;&#52769;">&#8592;</button><button type="button" data-direction="down" aria-label="&#50500;&#47000;">&#8595;</button><button type="button" data-direction="right" aria-label="&#50864;&#52769;">&#8594;</button></div>
+          </div>
+          <p class="game-help">&#48169;&#54693;&#53412; &#46608;&#45716; WASD, &#47784;&#48148;&#51068; &#48260;&#53948;&#51012; &#49324;&#50857;&#54616;&#49464;&#50836;. P&#47484; &#45580;&#47084; &#51068;&#49884;&#51221;&#51648;&#54624; &#49688; &#51080;&#49845;&#45768;&#45796;.</p>
         </div>
+      </section>
+
+      <section id="contact" class="section" aria-labelledby="contact-title">
+        <p class="eyebrow">CONTACT</p>
+        <h2 id="contact-title">&#50672;&#46973;&#52376;</h2>
+        <p>&#44060;&#51064; &#50672;&#46973;&#52376;&#50752; &#49548;&#49500; &#47553;&#53356;&#45716; &#44277;&#44060;&#54616;&#51648; &#50506;&#49845;&#45768;&#45796;.</p>
       </section>
     </main>
 
-    <footer>© 2026 김정호</footer>
+    <footer>© 2026 &#44608;&#51221;&#54840;</footer>
   </body>
 </html>

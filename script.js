@@ -1,5 +1,14 @@
-const preview = document.querySelector('#game-preview');
+const menuToggle = document.querySelector('.menu-toggle');
+const siteNav = document.querySelector('#site-nav');
 
-preview?.addEventListener('click', () => {
-  preview.textContent = '게임 준비 중';
+menuToggle?.addEventListener('click', () => {
+  const open = siteNav.classList.toggle('open');
+  menuToggle.setAttribute('aria-expanded', String(open));
+});
+
+siteNav?.addEventListener('click', (event) => {
+  if (event.target.matches('a')) {
+    siteNav.classList.remove('open');
+    menuToggle?.setAttribute('aria-expanded', 'false');
+  }
 });
